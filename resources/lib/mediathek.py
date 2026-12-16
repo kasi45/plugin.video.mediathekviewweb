@@ -61,7 +61,7 @@ class cMediathek:
             return
         result = []
 
-        if not params['channel']=='None':
+        if params.get('channel') and not params['channel']=='None':
             list = data["result"]["results"]
             for i in list:
                 if i['channel']==params['channel']:
@@ -74,39 +74,39 @@ class cMediathek:
         return self.list
 
     def root(self):
-        self.addDirectoryItem("In Mediatheken suchen", 'search_menu', 'search.png', 'DefaultVideo.png')
-        self.addDirectoryItem("In Mediatheken stöbern", 'browse_menu', 'search.png', 'DefaultVideo.png')
+        self.addDirectoryItem("In Mediatheken suchen", 'search_menu', 'search.png', 'DefaultAddonsSearch.png')
+        self.addDirectoryItem("In Mediatheken stöbern", 'browse_menu', 'search.png', 'DefaultAddonsSearch.png')
         downloadFolder = control.getSetting('download.movie.path')
         if len(control.listDir(downloadFolder)[0]) > 0:
             self.addDirectoryItem("Alle Downloads", downloadFolder, 'downloads.png', 'DefaultFolder.png', isAction=False)
-        self.addDirectoryItem("Einstellungen", 'addonSettings', 'tools.png', 'DefaultAddonProgram.png', isFolder=False)
+        self.addDirectoryItem("Einstellungen", 'addonSettings', 'settings.png', 'DefaultAddonProgram.png', isFolder=False)
         self.setEndOfDirectory()
 
     def root_all(self):
         queries = searchdb.load_queries()
         if queries != []:
-            self.addDirectoryItem("Letzte Suchanfrage", 'search_last', 'search.png', 'DefaultVideo.png')
-        self.addDirectoryItem("Auf Sender suchen", 'search_channel', 'search.png', 'DefaultVideo.png')
-        self.addDirectoryItem("Überall suchen", 'search_new', 'search.png', 'DefaultVideo.png', isFolder=False)
-        self.addDirectoryItem("Auf Sender stöbern", 'browse_channel', 'search.png', 'DefaultVideo.png')
-        self.addDirectoryItem("Überall stöbern", 'browse', 'search.png', 'DefaultVideo.png')
+            self.addDirectoryItem("Letzte Suchanfrage", 'search_last', 'search.png', 'DefaultAddonsSearch.png')
+        self.addDirectoryItem("Auf Sender suchen", 'search_channel', 'search.png', 'DefaultAddonsSearch.png')
+        self.addDirectoryItem("Überall suchen", 'search_new', 'search.png', 'DefaultAddonsSearch.png', isFolder=False)
+        self.addDirectoryItem("Auf Sender stöbern", 'browse_channel', 'search.png', 'DefaultAddonsSearch.png')
+        self.addDirectoryItem("Überall stöbern", 'browse', 'search.png', 'DefaultAddonsSearch.png')
         downloadFolder = control.getSetting('download.movie.path')
         if len(control.listDir(downloadFolder)[0]) > 0:
             self.addDirectoryItem("Alle Downloads", downloadFolder, 'downloads.png', 'DefaultFolder.png', isAction=False)
-        self.addDirectoryItem("Einstellungen", 'addonSettings', 'tools.png', 'DefaultAddonProgram.png', isFolder=False)
+        self.addDirectoryItem("Einstellungen", 'addonSettings', 'settings.png', 'DefaultAddonProgram.png', isFolder=False)
         self.setEndOfDirectory()
 
     def searchMenu(self):
         queries = searchdb.load_queries()
         if queries != []:
-            self.addDirectoryItem("Letzte Suchanfrage", 'search_last', 'search.png', 'DefaultVideo.png')
-        self.addDirectoryItem("Auf Sender suchen", 'search_channel', 'search.png', 'DefaultVideo.png')
-        self.addDirectoryItem("Überall suchen", 'search_new', 'search.png', 'DefaultVideo.png', isFolder=False)
+            self.addDirectoryItem("Letzte Suchanfrage", 'search_last', 'search.png', 'DefaultAddonsSearch.png')
+        self.addDirectoryItem("Auf Sender suchen", 'search_channel', 'search.png', 'DefaultAddonsSearch.png')
+        self.addDirectoryItem("Überall suchen", 'search_new', 'search.png', 'DefaultAddonsSearch.png', isFolder=False)
         self.setEndOfDirectory()
 
     def browseMenu(self):
-        self.addDirectoryItem("Auf Sender stöbern", 'browse_channel', 'search.png', 'DefaultVideo.png')
-        self.addDirectoryItem("Überall stöbern", 'browse', 'search.png', 'DefaultVideo.png')
+        self.addDirectoryItem("Auf Sender stöbern", 'browse_channel', 'search.png', 'DefaultAddonsSearch.png')
+        self.addDirectoryItem("Überall stöbern", 'browse', 'search.png', 'DefaultAddonsSearch.png')
         self.setEndOfDirectory()
 
     def channelList(self):
@@ -170,7 +170,7 @@ class cMediathek:
                 lst += [(label)]
 
         if delete_option:
-            self.addDirectoryItem("[B]Suchverlauf löschen[/B]", 'searchClear', 'tools.png', 'DefaultAddonProgram.png', isFolder=False)
+            self.addDirectoryItem("[B]Suchverlauf löschen[/B]", 'searchClear', 'settings.png', 'DefaultAddonProgram.png', isFolder=False)
         self.setEndOfDirectory()  # addons  videos  files
 
     def addDirectoryItem(self,name, query, thumb, icon, context=None, queue=False, isAction=True, isFolder=True):
@@ -178,7 +178,10 @@ class cMediathek:
         thumb = self.getMedia(thumb, icon)
         #laut kodi doku - ListItem([label, label2, path, offscreen])
         listitem = control.item(name, offscreen=True) # Removed iconImage and thumbnailImage
-        listitem.setArt({'poster': thumb, 'thumb': thumb,})
+        if 'settings.png' in thumb or 'search.png' in thumb:
+            listitem.setArt({'poster': thumb, 'icon': icon,})
+        else:
+            listitem.setArt({'poster': thumb, 'icon': thumb, })
         if not context == None:
             cm = []
             cm.append((context[0], 'RunPlugin(%s?action=%s)' % (sysaddon, context[1])))
@@ -198,14 +201,14 @@ class cMediathek:
 
     def getMedia(self,mediaFile=None, icon=None):
         media_files = ['3sat.png', 'ard-alpha.png', 'ard.png', 'arte.de.png', 'arte.fr.png', 'banner.png', 'br.png', 'downloads.png', 'dw.png', 'fanart.png',
-                       'hr.png', 'icon.jpg', 'kika.png', 'lastsearch.png', 'mdr.png', 'ndr.png', 'next.png', 'one.png', 'orf.png', 'orf1.png', 'phoenix.png',
-                       'radio bremen tv.png', 'rbb.png', 'rbtv.png', 'screenshot-01.jpg', 'search.png', 'sr.png', 'srf.png', 'srf.podcast.png', 'swr.png',
-                       'tools.png', 'wdr.png', 'zdf-tivi.png', 'zdf.png', 'zdfinfo.png', 'zdfneo.png']
+                       'hr.png', 'icon.png', 'kika.png', 'lastsearch.png', 'mdr.png', 'ndr.png', 'next.png', 'one.png', 'orf.png', 'orf1.png', 'phoenix.png',
+                       'radio bremen tv.png', 'rbb.png', 'rbtv.png', 'screenshot-01.jpg', 'sr.png', 'srf.png', 'srf.podcast.png', 'swr.png',
+                       'wdr.png', 'zdf-tivi.png', 'zdf.png', 'zdfinfo.png', 'zdfneo.png']
         mediaFile = mediaFile.lower()
         icon = icon if icon and icon.rsplit('.')[-1] == 'png' else 'icon.png'
         mediaFile = mediaFile if mediaFile.rsplit('.')[-1] == 'png' else mediaFile + '.png'
         if mediaFile in media_files:
-            mediaFile = 'https://raw.githubusercontent.com/kasi45/plugin.video.mediathekviewweb/media/icons/%s' % mediaFile.replace(' ', '%20')
+            mediaFile = 'https://raw.githubusercontent.com/xsupdater/xsupdater/backup/logos/mv/%s' % mediaFile.replace(' ', '%20')
         elif control.exists(join(artPath, mediaFile)):
             # if control.inAdvancedsettings('favourites.xml'):
             #     mediaFile = 'http://kodi:kasi@127.0.0.1:8080/resources/media/%s' % mediaFile
