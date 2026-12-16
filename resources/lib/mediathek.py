@@ -319,7 +319,8 @@ class cMediathek:
 
 
     def blocked_dict(self):
-        blockedDict = ['Audiodeskription','Hörfassung','Trailer','(Französisch)']  # permanenter Block
+        blockedDict = ['audiodeskription', 'hörfassung', 'trailer', '(Französisch)', 'audio description', 'hörfilm', 'barrierefrei', 'gebärdensprache', 'untertitel']
+        # blockedDict = ['Audiodeskription','Hörfassung','Trailer','(Französisch)']  # permanenter Block
         blockedStr = control.getSetting('blockedStr').split(',')  # aus setting.xml blockieren
         if len(blockedStr) <= 1: blockedStr = control.getSetting('blockedStr').split()
         for i in blockedStr: blockedDict.append(i.lower().strip())
